@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3 class="mb-4">Edit Expense</h3>
+
+<div class="card shadow p-4">
+<form method="POST">
+
+    <input class="form-control mb-3" name="title" value="{{ expense.title }}" required>
+    <input class="form-control mb-3" name="amount" type="number" step="0.01" value="{{ expense.amount }}" required>
+    <input class="form-control mb-3" name="category" value="{{ expense.category }}" required>
+    <input class="form-control mb-3" name="date" type="date" value="{{ expense.date }}" required>
+    <textarea class="form-control mb-3" name="description">{{ expense.description }}</textarea>
+
+    <button class="btn btn-dark">Update Expense</button>
+</form>
+</div>
+
+{% endblock %}

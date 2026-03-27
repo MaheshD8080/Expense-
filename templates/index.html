@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>💰 Expense Tracker</h1>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Total</h3>
+                <p>${{ "%.2f"|format(total) }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>This Month</h3>
+                <p>${{ "%.2f"|format(monthly) }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Transactions</h3>
+                <p>{{ expenses|length }}</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Add Expense</h2>
+            <form method="POST" action="{{ url_for('add') }}">
+                <input type="text" name="title" placeholder="Title" required>
+                <input type="number" name="amount" step="0.01" placeholder="Amount" required>
+                <select name="category" required>
+                    <option value="">Select Category</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat }}">{{ cat }}</option>
+                    {% endfor %}
+                </select>
+                <input type="date" name="date" required>
+                <textarea name="description" placeholder="Description (optional)"></textarea>
+                <button type="submit">Add Expense</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Expenses</h2>
+            {% if expenses %}
+                {% for expense in expenses %}
+                <div class="expense-item">
+                    <div>
+                        <h3>{{ expense['title'] }}</h3>
+                        <p>{{ expense['category'] }} • {{ expense['date'] }}</p>
+                        {% if expense['description'] %}
+                            <p class="desc">{{ expense['description'] }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="expense-right">
+                        <span class="amount">${{ "%.2f"|format(expense['amount']) }}</span>
+                        <a href="{{ url_for('delete', id=expense['id']) }}" 
+                           onclick="return confirm('Delete this expense?')">🗑️</a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty">No expenses yet. Add one above!</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        document.querySelector('input[type="date"]').valueAsDate = new Date();
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(el => el.remove());
+        }, 3000);
+    </script>
+</body>
+</html>

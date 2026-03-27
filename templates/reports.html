@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3 class="fw-bold mb-4">Monthly Reports</h3>
+
+<!-- Summary Cards -->
+<div class="row mb-4">
+
+    <div class="col-md-6">
+        <div class="card shadow p-3">
+            <h6 class="text-muted">Total Spending</h6>
+            <h3>₹{{ totals|sum }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow p-3">
+            <h6 class="text-muted">Average Monthly Spending</h6>
+            <h3>
+                ₹
+                {% if totals|length > 0 %}
+                    {{ (totals|sum / totals|length)|round(2) }}
+                {% else %}
+                    0
+                {% endif %}
+            </h3>
+        </div>
+    </div>
+
+</div>
+
+<!-- Chart Card -->
+<div class="card shadow">
+    <div class="card-body text-center">
+        <h5 class="mb-4">Monthly Expense Trend</h5>
+
+        <div style="max-width: 600px; margin: auto;">
+            <canvas id="monthlyChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+new Chart(document.getElementById('monthlyChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ months|tojson }},
+        datasets: [{
+            label: 'Monthly Expenses',
+            data: {{ totals|tojson }},
+            backgroundColor: '#6366f1',
+            borderRadius: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false }
+        },
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+</script>
+
+{% endblock %}
